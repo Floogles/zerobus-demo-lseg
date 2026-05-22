@@ -1,4 +1,4 @@
-# ogg-zerobus-bronze
+# ogg-ingest-demo
 
 Append-only CDC landing for Oracle GoldenGate into Databricks Unity Catalog, with **two parallel implementations** built side-by-side so they can be compared honestly:
 
