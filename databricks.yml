@@ -1,0 +1,54 @@
+# Databricks Asset Bundle — OGG → Bronze (append-only)
+# https://docs.databricks.com/aws/en/dev-tools/bundles/
+#
+# Deploys the SDP pipeline that ingests OGG CDC events into bronze via
+# two parallel paths (Zerobus + Autoloader Avro). The producer notebooks
+# in src/explorations/ are also included so the bundle is self-contained.
+
+bundle:
+  name: ogg-zerobus-bronze
+
+variables:
+  catalog:
+    description: UC catalog for bronze tables and the landing volume
+    default: zerobus_demo
+  pipeline_output_schema:
+    description: Schema that SDP writes its pipeline-managed bronze tables into
+    default: pipeline_output
+  pipeline_name:
+    description: Display name of the SDP pipeline in the workspace
+    default: OGG Zerobus CDC Pipeline
+
+resources:
+  pipelines:
+    ogg_zerobus_cdc:
+      name: ${var.pipeline_name}
+      catalog: ${var.catalog}
+      schema: ${var.pipeline_output_schema}
+      serverless: true
+      continuous: true
+      development: false
+      photon: true
+      channel: CURRENT
+      libraries:
+        - glob:
+            include: ../src/transformations/**
+
+# Default target: change `host` to point at your workspace.
+# Add additional `targets` for staging / prod with different hosts / catalogs.
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://e2-demo-field-eng.cloud.databricks.com
+    variables:
+      catalog: zerobus_demo
+
+  # Example production target — copy and edit as needed.
+  # prod:
+  #   mode: production
+  #   workspace:
+  #     host: https://<prod-workspace>.azuredatabricks.net
+  #   variables:
+  #     catalog: ogg_cdc_prod
